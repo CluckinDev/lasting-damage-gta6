@@ -6,6 +6,8 @@ A single-player mod for GTA VI on PC.
 
 <!-- Screenshots go here -->
 
+> **Work in progress.** It is playable, but some things are not solved yet. See [Still to fix](#still-to-fix).
+
 In the base game, loading a save, dying or getting arrested hands your car back as new. With this mod, it comes back the way you left it.
 
 ## Features
@@ -44,21 +46,31 @@ Settings are at the top of the scripts. The names and comments in the code are i
 
 - `degats/scripts/lib/degats_bosses.luau`: `FORCE`, `SOUPLESSE` and `FOIS` control how strong the dents are.
 
+## Still to fix
+
+- The hood often comes back too clean, even when the fenders are clearly dented.
+- Dents after dying have been checked less than dents after loading or an arrest.
+
+If you solve one of these, a pull request is very welcome.
+
 ## Known limits
 
-- Beta. The dents are the part still being tuned: the hood may look cleaner than the rest of the car.
 - Dents are put back during the black loading screen, which can last a moment longer.
 
 ## Build from source
 
 `./build.sh` compiles the small native module with any C compiler and puts the archives in `dist/`.
 
+## Make it yours
+
+Fork it, take it apart, fix what bothers you, or use it as the starting point for your own mod. You do not need to ask. The licence only asks that you keep the credits and share your version's source under the same terms.
+
 ## Credits
 
 - PengVIn (GPL-3.0): `pengvin_mod.h`, the mod interface
 - [VISE](https://github.com/letilav0/VISE) by letilav0 (MIT): the script engine this mod runs on
 
-Made with the help of Claude.
+Vibe-coded with Claude, tested in the game by hand.
 
 ## Licence
 
