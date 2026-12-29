@@ -5,7 +5,7 @@ local B = {}
 local AUCUN = string.rep("\0", 16)
 local BLOC = vise.mm3_64("prop_am_breezeblock_01a")
 
-type Travail = { v: string, coups: { { number } }, i: number, t: number, etape: string, bloc: string?, x: number, y: number, z: number, pres: number?, rate: number, force: number, masse: number, min: number, vite: number, sante: number, def: number, releve: { string }, touche: boolean, touches: number, frappes: number, fini: (string, number) -> () }
+type Travail = { v: string, coups: { { number } }, i: number, t: number, etape: string, bloc: string?, x: number, y: number, z: number, pres: number?, rate: number, avant: number, refaits: { [number]: boolean }, force: number, masse: number, min: number, vite: number, sante: number, def: number, releve: { string }, touche: boolean, touches: number, frappes: number, fini: (string, number) -> () }
 local travail: Travail? = nil
 local perdus: { { x: number, y: number, z: number, t: number } } = {} -- blocs arrivés trop tard : à retirer quand même
 
@@ -100,7 +100,7 @@ function B.lancer(v: string, caisse: number, fini: (string, number) -> ()): (boo
     end
     note ..= "création " .. tostring(rendu) -- zéro n'est pas un refus : on attend le bloc 2 secondes
     appel("VEHICLE::_SET_VEHICLE_DEFORMATION_SCALE", "h,f32->", v, SOUPLESSE)
-    travail = { v = v, coups = coups, i = 1, t = 0, etape = "attente", x = x, y = y, z = z + 30, rate = 0, force = FORCE, masse = 400, min = 99, vite = 0, sante = 0, def = 0, releve = {}, touche = false, touches = 0, frappes = 0, fini = fini }
+    travail = { v = v, coups = coups, i = 1, t = 0, etape = "attente", x = x, y = y, z = z + 30, rate = 0, avant = 0, refaits = {}, force = FORCE, masse = 400, min = 99, vite = 0, sante = 0, def = 0, releve = {}, touche = false, touches = 0, frappes = 0, fini = fini }
     return true, note
 end
 
@@ -239,6 +239,12 @@ function B.update(dt: number) -- à chaque image
         end
         w.rate += 1
         if w.rate >= FOIS then
+            -- Aucun choc à cet endroit (la voiture vient d'apparaître) : il est refait une fois, à la fin.
+            if w.touches == w.avant and w.touches > 0 and not w.refaits[w.i] then
+                table.insert(w.coups, c)
+                w.refaits[#w.coups] = true
+            end
+            w.avant = w.touches
             w.i, w.rate = w.i + 1, 0
         end
         if w.i > #w.coups then

@@ -354,7 +354,8 @@ end
 -- Pendant un chargement, la voiture existe avant que le jeu active les chocs autour d'elle : frapper plus tôt ne fait rien
 -- (journal du 28/12). On frappe dès qu'ils sont actifs, et le noir du chargement est tenu un peu plus longtemps pour le cacher.
 local NOIR = vise.joaat("degats_chargement")
-local MAX_NOIR = 3.5 -- s, comptées depuis le début du noir : jamais plus
+local MAX_NOIR = 8.0 -- s, comptées depuis le début du noir : jamais plus. Rendue dès que tout est posé. (3,5 s ne suffisait pas : dégâts vus
+-- arriver après coup, capot surtout, retour du 29/12.)
 local noir_depuis: number? = nil -- notre demande en cours
 local noir_commence = false
 local noir_vu = false -- ce noir-là a déjà eu la sienne
@@ -424,7 +425,7 @@ local function bosseler(s: Suivie, caisse: number): boolean
         if touches > 0 then
             s.dues = nil
         elseif s.dues then
-            s.dues = temps + 1
+            s.dues = temps + (if noir_depuis then 0.15 else 1) -- écran noir : on recommence aussitôt
         end
         s.soin = true
         local ped = joueur()

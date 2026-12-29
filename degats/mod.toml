@@ -1,5 +1,5 @@
 name = "Lasting Damage"
-version = "0.2.9"
+version = "0.2.10"
 author = "CluckinDev"
 description = "Your own car stays damaged after loading a save or dying, until you get it repaired."
 library = "libdegats.so"

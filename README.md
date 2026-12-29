@@ -27,7 +27,7 @@ In the base game, loading a save, dying or getting arrested hands your car back 
 
 ### Linux (PengVIn)
 
-1. Download `lasting-damage-0.2.9-pengvin.zip` from the **Releases** page.
+1. Download `lasting-damage-0.2.10-pengvin.zip` from the **Releases** page.
 2. Extract the `degats` folder into PengVIn's `mods` folder, usually `~/.local/share/PengVIn/mods`.
 3. Turn on VISE and Lasting Damage in PengVIn, then restart the game.
 
@@ -35,7 +35,7 @@ In the base game, loading a save, dying or getting arrested hands your car back 
 
 **Experimental: not tested yet.** The mod is made of VISE scripts only, and VISE runs on Windows, so it should work.
 
-1. Download `lasting-damage-0.2.9-vise-scripts.zip` from the **Releases** page.
+1. Download `lasting-damage-0.2.10-vise-scripts.zip` from the **Releases** page.
 2. Extract it into the folder that already holds VISE's `scripts` folder, and let the folders merge.
 
 If you try it, please open an issue to say how it went.
