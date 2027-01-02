@@ -20,7 +20,7 @@ local APRES_MORT = 30 -- secondes : une amélioration dans ce délai vient du je
 local RELAIS = 15 -- secondes : la même voiture recréée sous le joueur (atelier) garde son suivi
 local AUCUN = string.rep("\0", 16)
 
-type Suivie = { h: string, cle: string, modele: string, etat: R.Etat, essais: number, poser_a: number?, bosses: boolean?, dues: number?, tours: number?, soin: boolean?, vue: number }
+type Suivie = { h: string, cle: string, modele: string, etat: R.Etat, essais: number, poser_a: number?, bosses: boolean?, dues: number?, tours: number?, soin: boolean?, vue: number, leger: boolean? }
 
 local temps = 0.0
 local fiches: { [string]: R.Fiche } = {}
@@ -188,6 +188,16 @@ local function sur_roues(modele: string): boolean
     return false
 end
 
+-- Motos et quads : trop légers pour les coups qui font les bosses, ils s'envolaient. Le reste est remis.
+local function leger(modele: string): boolean
+    for _, sorte in { "BIKE", "QUADBIKE", "BICYCLE" } do
+        if vrai("VEHICLE::IS_THIS_MODEL_A_" .. sorte, "u64->b", modele) then
+            return true
+        end
+    end
+    return false
+end
+
 -- ---------------------------------------------------------------------------------------------
 -- Fiches
 -- ---------------------------------------------------------------------------------------------
@@ -300,6 +310,9 @@ end
 
 -- À pied : une voiture connue vient-elle de réapparaître tout près, à l'arrêt (chargement, voiture commandée) ?
 local chercher_a = 0.0
+-- Déjà remises en état depuis le dernier chargement. Sans cela, la dernière voiture conduite et celle d'à côté étaient suivies tour à tour,
+-- et la seconde frappée de nouveau toutes les cinq secondes (1/1/2027).
+local traitees: { [string]: number } = {}
 local function reapparue(ped: string): string?
     if #ordre == 0 or temps < chercher_a then
         return nil
@@ -320,7 +333,7 @@ local function reapparue(ped: string): string?
     end
     for i = 8, buffer.len(liste) - 16, 16 do
         local h = buffer.readstring(liste, i, 16)
-        if h ~= AUCUN and existe(h) then
+        if h ~= AUCUN and traitees[h] ~= charge_a and existe(h) then
             local modele = modele_de(h)
             local connu = false
             for _, cle in ordre do
@@ -332,6 +345,7 @@ local function reapparue(ped: string): string?
                 local s = suivie
                 local jumelle = s ~= nil and s.cle == cle and s.h ~= h and existe(s.h)
                 if cle and fiches[cle] and ok and type(vitesse) == "number" and vitesse < 0.5 and not jumelle then
+                    traitees[h] = charge_a
                     return h
                 end
             end
@@ -382,7 +396,7 @@ local function refaire()
     end
     log(string.format("second noir, %.1f s après : tout est reposé", temps - charge_a))
     s.poser_a, s.essais, s.bosses, s.soin, s.tours = temps + 0.05, 0, true, nil, 0
-    s.dues = if f.etat.caisse < 0.95 then temps + 0.3 else nil
+    s.dues = if f.etat.caisse < 0.95 and not s.leger then temps + 0.3 else nil
     presse = true
 end
 local function tenir_noir()
@@ -448,7 +462,11 @@ local function regarder(ped: string, mission: boolean)
     local s = suivie
     local v, dedans = voiture(ped)
     if not dedans then
-        v = reapparue(ped) or v
+        if s ~= nil and existe(s.h) and (s.poser_a ~= nil or s.dues ~= nil or s.soin or Bosses.actif()) then
+            v = s.h -- on finit celle qui est commencée avant d'en regarder une autre
+        else
+            v = reapparue(ped) or v
+        end
     end
     local auto = temps < auto_fin
     if v and (s == nil or s.h ~= v) then
@@ -463,7 +481,7 @@ local function regarder(ped: string, mission: boolean)
             if e == nil then
                 return
             end
-            local n: Suivie = { h = v, cle = cle, modele = modele, etat = e, essais = 0, vue = temps }
+            local n: Suivie = { h = v, cle = cle, modele = modele, etat = e, essais = 0, vue = temps, leger = leger(modele) }
             local relais = s ~= nil and dedans and not auto and s.modele == modele and not existe(s.h) and temps - s.vue < RELAIS
             if relais and s then
                 log("même voiture recréée sous le joueur (atelier) : " .. s.cle .. " -> " .. cle)
@@ -522,7 +540,7 @@ local function regarder(ped: string, mission: boolean)
         if mission or temps < s.poser_a then
             return
         end
-        if f and s.essais == 0 and not s.bosses and f.etat.caisse < 0.95 then
+        if f and s.essais == 0 and not s.bosses and not s.leger and f.etat.caisse < 0.95 then
             s.bosses, s.dues, s.tours = true, temps, 0
             if bosseler(s, f.etat.caisse) then
                 return
@@ -689,7 +707,7 @@ vise.exports.provide("degats.simuler", function(): boolean
 end)
 vise.exports.provide("degats.bosseler", function(): boolean -- les bosses seules, sur la voiture suivie
     local s = suivie
-    if s == nil or fiches[s.cle] == nil or fiches[s.cle].etat.caisse >= 0.95 or Bosses.actif() then
+    if s == nil or s.leger or fiches[s.cle] == nil or fiches[s.cle].etat.caisse >= 0.95 or Bosses.actif() then
         return false
     end
     s.dues, s.tours = temps, 0

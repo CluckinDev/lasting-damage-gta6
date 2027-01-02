@@ -17,17 +17,22 @@ In the base game, loading a save, dying or getting arrested hands your car back 
 - A paid repair clears everything.
 - The engine always keeps enough health to reach a garage.
 
+## New in 0.2.11
+
+- Motorcycles, quads and bicycles no longer get dents put back: they were light enough to be thrown into the air. The rest of their damage still comes back.
+- With two cars close to each other, the second one is no longer hit again and again.
+
 ## Requirements
 
 - GTA VI **1.0.2.1**. Other versions are not supported.
-- [VISE](https://github.com/letilav0/VISE). Developed with a lightly modified 0.9.5, and not tested yet with the standard version.
+- [VISE](https://github.com/letilav0/VISE) **0.9.5 or newer**. Developed with a lightly modified 0.9.5. Everything the mod asks of VISE also exists in 1.3.0, the latest version, but it has not been tested with it in the game.
 - Linux with **PengVIn**. For Windows, see below.
 
 ## Install
 
 ### Linux (PengVIn)
 
-1. Download `lasting-damage-0.2.10-pengvin.zip` from the **Releases** page.
+1. Download `lasting-damage-0.2.11-pengvin.zip` from the **Releases** page.
 2. Extract the `degats` folder into PengVIn's `mods` folder, usually `~/.local/share/PengVIn/mods`.
 3. Turn on VISE and Lasting Damage in PengVIn, then restart the game.
 
@@ -35,7 +40,7 @@ In the base game, loading a save, dying or getting arrested hands your car back 
 
 **Experimental: not tested yet.** The mod is made of VISE scripts only, and VISE runs on Windows, so it should work.
 
-1. Download `lasting-damage-0.2.10-vise-scripts.zip` from the **Releases** page.
+1. Download `lasting-damage-0.2.11-vise-scripts.zip` from the **Releases** page.
 2. Extract it into the folder that already holds VISE's `scripts` folder, and let the folders merge.
 
 If you try it, please open an issue to say how it went.
